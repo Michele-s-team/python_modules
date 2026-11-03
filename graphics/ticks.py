@@ -19,12 +19,12 @@ Input values:
     * Optional:
         - `scale` (`const.default_tick_scale`): the scale of the ticks. If "lin" ("log"), ticks will be generated in linear (log) scale
         - `log_base` (`const.default_log_base`): the base of the log for log-scale ticks 
-        - `n_bins`: maximal number of intervals between ticks. This methods generates ~ `n_bins-1` ticks to the most. 
+        - `n_bins`: maximal number of intervals between ticks. 
         - `prune` ("both"): whether to prune smallest and largest generated tick, it can be 'lower', 'upper', 'both' or `None`
         - `steps` (const.default_tick_steps): multiples according to which ticks will be generated. For example, if `steps= [1,5]` ticks will be placed at multiples of `1` an `5`
 
 Return values:
-    - a list of tick values
+    - a list of tick values. The method is such that at least two ticks are generated
 '''
 
 
@@ -50,6 +50,11 @@ def generate_ticks(min, max,
                     steps=steps,
                     prune=prune).tick_values(tick_min, tick_max)
 
+    # keep only the ticks inside [tick_min, tick_max]: the others are not shown,
+    # and if kept they can make the purge below leave a single visible tick
+    eps = const.default_small_threshold * abs(tick_max - tick_min)
+    ticks = ticks[(ticks >= tick_min - eps) & (ticks <= tick_max + eps)]
+
     if len(ticks) > n_bins - 1:
         # `MaxNLocator` generated more than `n_bins+1` ticks -> remove some
 
@@ -69,8 +74,16 @@ def generate_ticks(min, max,
             start = 0
 
         # purge the ticks : take `ticks` starting from the entry `start` with stride `stride`
-        ticks = ticks[start::stride]
-    
+        purged_ticks = ticks[start::stride]
+
+        while (len(purged_ticks) < 2) and (stride > 1):
+            # decrease `stride` until at least two ticks are left
+
+            stride -= 1
+            start = start % stride
+            purged_ticks = ticks[start::stride]
+
+        ticks = purged_ticks
 
     return ticks
 

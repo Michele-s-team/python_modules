@@ -47,18 +47,19 @@ def plot_arrow_head(ax, arrow_shaft_start, arrow_shaft_end, arrow_shaft_length, 
 
 '''
 plot an arrow 
-- 'ax': the axis
-- 'shaft_start_position', 'shaft_end_position': the coordinates of the start and end of the shaft of the arrow
-- 'shaft_length': all arrows will be renormalized and plotted with a length equal to 'shaft_length'
-- 'head_over_shaft_length' : ratio between the length of each arrow head and the length of the shaft 
-- 'head_angle': angle (in degrees) between each arrow head and the shaft
-- 'mins': vector of minima in 3d space with respect to which the rescaling of scale_factor will be made
-- 'scale_factor': scaling coefficients with respect to 'mins'
-- 'threshold_arrow_length": an argument which sets the minimal arrow length that will be plotted, only arrows |r_end - r_start| > threshold_arrow_length will be plotted 
-- 'line_width': line width for shaft and arrow heads
-- 'color': the color
-- 'alpha': transparency
-- 'z_order': the z-order
+Input values: 
+    - 'ax': the axis
+    - 'shaft_start_position', 'shaft_end_position': the coordinates of the start and end of the shaft of the arrow
+    - 'shaft_length': all arrows will be renormalized and plotted with a length equal to 'shaft_length'
+    - 'head_over_shaft_length' : ratio between the length of each arrow head and the length of the shaft 
+    - 'head_angle': angle (in degrees) between each arrow head and the shaft
+    - 'mins': vector of minima in 3d space with respect to which the rescaling of scale_factor will be made
+    - 'scale_factor': scaling coefficients with respect to 'mins'
+    - 'threshold_arrow_length": an argument which sets the minimal arrow length that will be plotted, only arrows |r_end - r_start| > threshold_arrow_length will be plotted 
+    - 'line_width': line width for shaft and arrow heads
+    - 'color': the color
+    - 'alpha': transparency
+    - 'z_order': the z-order
 '''
 
 
