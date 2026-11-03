@@ -19,7 +19,7 @@ Input values:
     * Optional:
         - `scale` (`const.default_tick_scale`): the scale of the ticks. If "lin" ("log"), ticks will be generated in linear (log) scale
         - `log_base` (`const.default_log_base`): the base of the log for log-scale ticks 
-        - `n_bins`: maximal number of intervals between ticks. This methods generates `n_bins` ticks to the most. 
+        - `n_bins`: maximal number of intervals between ticks. This methods generates ~ `n_bins-1` ticks to the most. 
         - `prune` ("both"): whether to prune smallest and largest generated tick, it can be 'lower', 'upper', 'both' or `None`
         - `steps` (const.default_tick_steps): multiples according to which ticks will be generated. For example, if `steps= [1,5]` ticks will be placed at multiples of `1` an `5`
 
@@ -50,7 +50,7 @@ def generate_ticks(min, max,
                     steps=steps,
                     prune=prune).tick_values(tick_min, tick_max)
 
-    if len(ticks) > n_bins + 1:
+    if len(ticks) > n_bins - 1:
         # `MaxNLocator` generated more than `n_bins+1` ticks -> remove some
 
         stride = int(np.ceil(len(ticks) / n_bins))
