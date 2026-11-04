@@ -112,11 +112,13 @@ def plot_arrow(ax, shaft_start_position, shaft_end_position, shaft_length,
 
 '''
 plot a 2d arrow
-
 '''
 
-
-def plot_2d_arrow(ax, shaft_start_position, shaft_end_position, shaft_length, head_over_shaft_length, head_angle, line_width, color, alpha, z_order,
+def plot_2d_arrow(ax, shaft_start_position, shaft_end_position, shaft_length, head_over_shaft_length, head_angle, 
+                  line_width=const.default_line_width, 
+                  color=const.default_color, 
+                  alpha=const.default_alpha, 
+                  z_order=const.default_z_order,
                   threshold_arrow_length=const.default_threshold_arrow_length,
                   clip_on=True):
     head_length = head_over_shaft_length * shaft_length

@@ -258,9 +258,9 @@ Input values:
                         ....
                     ],
                     [
-                    [y_0, y_1, ...],
-                    [y_0, y_1, ...],
-                    ...
+                        [y_0, y_1, ...],
+                        [y_0, y_1, ...],
+                        ...
                     ]
                 ]
         - 'grid_v': the vector field on the grid, given as a list of two tables, one for each component of the vector field, of the form [V_x, V_y]. 
