@@ -510,7 +510,7 @@ Input values:
 '''
 
 
-def plot_2d_vector_field(ax, grid_r, grid_v, 
+def plot_3d_vector_field(ax, grid_r, grid_v, 
                          shaft_length=const.default_shaft_length, 
                          head_over_shaft_length=const.default_head_over_shaft_length, head_angle=const.default_head_angle, 
                          line_width=const.default_line_width, 
