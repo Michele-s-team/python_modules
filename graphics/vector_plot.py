@@ -523,7 +523,7 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
 
     grid_norm_v, _, _, norm_v = norm_vector_field(grid_v)
 
-    # head_length = head_over_shaft_length * shaft_length
+    head_length = head_over_shaft_length * shaft_length
 
     
     start_end_segments = []
@@ -554,14 +554,14 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
 
                     norm_values.append(norm)
 
-                    '''
-                        # plot the heads
-                        # consider heads related to a fictitious arrow pointing up
-                        up_head = [-head_length * np.sin(head_angle * const.deg_to_rad), -
+                    
+                    # plot the heads
+                    # consider heads related to a fictitious arrow pointing up
+                    up_head = [- head_length * np.sin(head_angle * const.deg_to_rad), 0, -
+                            head_length * np.cos(head_angle * const.deg_to_rad)]
+                    down_head = [+ head_length * np.sin(head_angle * const.deg_to_rad), 0, -
                                 head_length * np.cos(head_angle * const.deg_to_rad)]
-                        down_head = [+head_length * np.sin(head_angle * const.deg_to_rad), -
-                                    head_length * np.cos(head_angle * const.deg_to_rad)]
-
+                    '''
                         # rotate up_head and down_head according to the angle theta_shaft
                         up_head = np.matmul(gr.R_2d(theta_shaft), up_head)
                         down_head = np.matmul(gr.R_2d(theta_shaft), down_head)
