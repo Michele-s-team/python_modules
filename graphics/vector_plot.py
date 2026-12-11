@@ -398,6 +398,175 @@ def plot_2d_vector_field_scaled_length(ax, grid_r, grid_v, shaft_length, head_ov
                               0.0 + shaft_length * (vector_norm - norm_v_min)/(norm_v_max-norm_v_min), head_over_shaft_length, head_angle, line_width, arrow_color, alpha, z_order)
 
 
+
+'''
+plot a vector field defined on a 3d manifold
+
+Input values:
+    * Mandatory:
+        - 'ax': the axis where to plot
+        - 'grid_r': the grid where the vector field is defined, given as a list of two tables, one for each component of the position vector, of the form [X, Y, Z]. 
+            grid_r = [
+                        [
+                            [
+                                [x_0, ..., x_0], 
+                                [x_0, ..., x_0], 
+                                ..., 
+                                [x_0, ..., x_0]
+                            ],
+                            [
+                                [x_1, ..., x_1], 
+                                [x_1, ..., x_1], 
+                                ..., 
+                                [x_1, ..., x_1]
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [y_0, ..., y_0], 
+                                [y_1, ..., y_1], 
+                                ..., 
+                            ],
+                            [
+                                [y_0, ..., y_0], 
+                                [y_1, ..., y_1], 
+                                ...
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [z_0, z_1, ... ], 
+                                [z_0, z_1, ... ], 
+                                ..., 
+                            ],
+                            [
+                                [z_0, z_1, ... ], 
+                                [z_0, z_1, ... ], 
+                                ...
+                            ],
+                            ...
+                        ],
+                ]
+                
+        - 'grid_v': the vector field on the grid, given as a list of two tables, one for each component of the vector field, of the form [V_x, V_y]. 
+                    grid_v = [
+                    [
+                        [V_x_00, V_x_01, ..., ],
+                        [V_x_10, V_x_11, ..., ],
+                        ....
+                    ],
+                    [
+                        [V_y_00, V_y_01, ...],
+                        [V_y_10, V_y_11, ...],
+                        ...
+                    ]
+                ]
+       
+    * Optional:
+         - 'shaft_length' (const.default_shaft_length): length of the shaft of the arrows
+        - 'head_over_shaft_length' (const.default_head_over_shaft_length): ratio between the length of the head and the length of the shaft of the arrows
+        - 'head_angle' (const.default_head_angle): angle of between the head and the shaft of the arrows
+        - 'line_width' (const.default_line_width): line width of the arrows
+        - 'alpha' (const.default_alpha): transparency of the arrows, between 0 (fully transparent) and 1 (fully opaque)
+        - 'color' (const.default_color): color of the arrows, or 'color_from_map' to get the color from a colormap
+        - 'z_order' (onst.default_z_order): z-order of the arrows
+        - 'clip_on' (onst.default_clip_on): if False, the arrow will be plotted even if it lies outside the axes' limits
+        - 'threshold_arrow_length' (const.default_threshold_arrow_length): the threshold for arrow length, arrow with length smaller than this threshold will not be plotted 
+'''
+
+
+def plot_2d_vector_field(ax, grid_r, grid_v, 
+                         shaft_length=const.default_shaft_length, 
+                         head_over_shaft_length=const.default_head_over_shaft_length, head_angle=const.default_head_angle, 
+                         line_width=const.default_line_width, 
+                         alpha=const.default_alpha, 
+                         color=const.default_color, 
+                         z_order=const.default_z_order,
+                         clip_on=const.default_clip_on,
+                         threshold_arrow_length=const.default_threshold_arrow_length):
+
+    grid_norm_v, _, _, norm_v = norm_vector_field(grid_v)
+
+    head_length = head_over_shaft_length * shaft_length
+
+    
+    start_end_segments = []
+    norm_values = [] 
+
+    for i in range(len(grid_r[0])):
+        for j in range(len(grid_r[1][i])):
+
+            dr_shaft = np.array([grid_v[0][i, j], grid_v[1][i, j]])
+            
+            if ((np.linalg.norm(dr_shaft) > threshold_arrow_length)):
+                
+                dr_shaft = dr_shaft * shaft_length / np.linalg.norm(dr_shaft)
+                theta_shaft = -np.pi / 2 + math.atan2(dr_shaft[1], dr_shaft[0])
+
+                norm = norm_v(grid_norm_v[i, j])  # compute once
+
+
+                #add to start_end_segments the segment of the arrow shaft
+                start_end_segments.append(
+                    [
+                        [grid_r[0][i, j], grid_r[1][i, j]],
+                        np.add([grid_r[0][i, j], grid_r[1][i, j]], dr_shaft)
+                    ]
+                )
+
+                norm_values.append(norm)
+
+                # plot the heads
+                # consider heads related to a fictitious arrow pointing up
+                up_head = [-head_length * np.sin(head_angle * const.deg_to_rad), -
+                        head_length * np.cos(head_angle * const.deg_to_rad)]
+                down_head = [+head_length * np.sin(head_angle * const.deg_to_rad), -
+                            head_length * np.cos(head_angle * const.deg_to_rad)]
+
+                # rotate up_head and down_head according to the angle theta_shaft
+                up_head = np.matmul(gr.R_2d(theta_shaft), up_head)
+                down_head = np.matmul(gr.R_2d(theta_shaft), down_head)
+
+                head_start_position = np.add([grid_r[0][i, j], grid_r[1][i, j]], dr_shaft)
+
+                start_end_segments.append(
+                    [head_start_position, np.add(head_start_position, up_head)]
+                )
+                norm_values.append(norm)
+
+
+                start_end_segments.append(
+                    [head_start_position, np.add(head_start_position, down_head)]
+                )
+                norm_values.append(norm)
+
+
+    if color == 'color_from_map':
+
+        lc = LineCollection(start_end_segments,
+                    linewidths=line_width,
+                    cmap=gr.cb.color_map_type,
+                    alpha=alpha,
+                    zorder=z_order,
+                    clip_on=clip_on)
+        
+        lc.set_array(np.array(norm_values))  # values in [0, 1] drive the colormap
+    
+    else:
+
+        lc = LineCollection(start_end_segments,
+            linewidths=line_width,
+            colors=color,
+            alpha=alpha,
+            zorder=z_order,
+            clip_on=clip_on)
+
+    ax.add_collection(lc)
+
 '''
 plot a vector field by setting the shaft length of each arrow according
 to the norm of the vector and to a parameter shaft_length selected by the user
