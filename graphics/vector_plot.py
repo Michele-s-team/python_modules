@@ -740,7 +740,7 @@ def interpolate_2d_vector_field_layer(data_v, mins, maxs, n_bins_v,
     return X, Y, v_x, v_y, grid_norm_v, norm_v_min, norm_v_max, norm_v
 
 '''
-interpolate a two-dimensional vector field living on a plane
+interpolate a two-dimensional vector field
 
 Input values:
     - 'data': data where the values of the vector field, on an arbitrary set of points, xy, are stored
