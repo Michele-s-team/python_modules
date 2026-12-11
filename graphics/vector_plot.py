@@ -1,6 +1,7 @@
 
 import math
 from matplotlib.collections import LineCollection
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 import matplotlib.colors as mcolors
 from matplotlib.path import Path
 import numpy as np
@@ -522,7 +523,7 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
 
     grid_norm_v, _, _, norm_v = norm_vector_field(grid_v)
 
-    head_length = head_over_shaft_length * shaft_length
+    # head_length = head_over_shaft_length * shaft_length
 
     
     start_end_segments = []
@@ -540,7 +541,7 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
 
                     # theta_shaft = -np.pi / 2 + math.atan2(dr_shaft[1], dr_shaft[0])
 
-                    norm = norm_v(grid_norm_v[i, j]) 
+                    norm = norm_v(grid_norm_v[i, j, k]) 
 
 
                     #add to start_end_segments the segment of the arrow shaft
@@ -586,23 +587,21 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
 
     if color == 'color_from_map':
 
-        lc = LineCollection(start_end_segments,
+        lc = Line3DCollection(start_end_segments,
                     linewidths=line_width,
                     cmap=gr.cb.color_map_type,
                     alpha=alpha,
-                    zorder=z_order,
-                    clip_on=clip_on)
+                    zorder=z_order)
         
         lc.set_array(np.array(norm_values))  # values in [0, 1] drive the colormap
     
     else:
 
-        lc = LineCollection(start_end_segments,
+        lc = Line3DCollection(start_end_segments,
             linewidths=line_width,
             colors=color,
             alpha=alpha,
-            zorder=z_order,
-            clip_on=clip_on)
+            zorder=z_order)
 
     ax.add_collection(lc)
 
