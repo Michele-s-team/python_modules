@@ -449,25 +449,56 @@ Input values:
                                 ...
                             ],
                             ...
-                        ],
+                        ]
                 ]
-                
+
         - 'grid_v': the vector field on the grid, given as a list of two tables, one for each component of the vector field, of the form [V_x, V_y]. 
                     grid_v = [
-                    [
-                        [V_x_00, V_x_01, ..., ],
-                        [V_x_10, V_x_11, ..., ],
-                        ....
-                    ],
-                    [
-                        [V_y_00, V_y_01, ...],
-                        [V_y_10, V_y_11, ...],
-                        ...
-                    ]
+                        [
+                            [
+                                [V_x_000, V_x_001, ....], 
+                                [V_x_010, V_x_011, ....], 
+                                ...
+                            ],
+                            [
+                                [V_x_100, V_x_101, ....], 
+                                [V_x_110, V_x_111, ....], 
+                                ...
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [V_y_000, V_y_001, ....], 
+                                [V_y_010, V_y_011, ....], 
+                                ...
+                            ],
+                            [
+                                [V_y_100, V_y_101, ....], 
+                                [V_y_110, V_y_111, ....], 
+                                ...
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [V_z_000, V_z_001, ....], 
+                                [V_z_010, V_z_011, ....], 
+                                ...
+                            ],
+                            [
+                                [V_z_100, V_z_101, ....], 
+                                [V_z_110, V_z_111, ....], 
+                                ...
+                            ],
+                            ...
+                        ]
                 ]
        
     * Optional:
-         - 'shaft_length' (const.default_shaft_length): length of the shaft of the arrows
+        - 'shaft_length' (const.default_shaft_length): length of the shaft of the arrows
         - 'head_over_shaft_length' (const.default_head_over_shaft_length): ratio between the length of the head and the length of the shaft of the arrows
         - 'head_angle' (const.default_head_angle): angle of between the head and the shaft of the arrows
         - 'line_width' (const.default_line_width): line width of the arrows
