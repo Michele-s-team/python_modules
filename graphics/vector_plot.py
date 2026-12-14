@@ -539,7 +539,9 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
                     
                     dr_shaft = dr_shaft * shaft_length / np.linalg.norm(dr_shaft)
 
-                    # theta_shaft = -np.pi / 2 + math.atan2(dr_shaft[1], dr_shaft[0])
+                    # polar angles of the direction `dr_shaft`
+                    theta_shaft = math.atan2(dr_shaft[2], np.sqrt(dr_shaft[0]**2 + dr_shaft[1]**2))
+                    phi_shaft = math.atan2(dr_shaft[1], dr_shaft[0])
 
                     norm = norm_v(grid_norm_v[i, j, k]) 
 
@@ -561,26 +563,28 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
                             head_length * np.cos(head_angle * const.deg_to_rad)]
                     down_head = [+ head_length * np.sin(head_angle * const.deg_to_rad), 0, -
                                 head_length * np.cos(head_angle * const.deg_to_rad)]
-                    '''
-                        # rotate up_head and down_head according to the angle theta_shaft
-                        up_head = np.matmul(gr.R_2d(theta_shaft), up_head)
-                        down_head = np.matmul(gr.R_2d(theta_shaft), down_head)
+                   
+                    # rotate up_head and down_head according to the angle theta_shaft
+                    up_head = np.matmul(gr.R(np.pi/2.0 - theta_shaft, phi_shaft), up_head)
+                    down_head = np.matmul(gr.R(np.pi/2.0 - theta_shaft, phi_shaft), down_head)
 
-                        head_start_position = np.add([grid_r[0][i, j], grid_r[1][i, j]], dr_shaft)
- 
-                        start_end_segments.append(
-                            [head_start_position, np.add(head_start_position, up_head)]
-                        )
+                    head_start_position = np.add([grid_r[0][i, j, k], grid_r[1][i, j, k], grid_r[2][i, j, k]], dr_shaft)
 
-                        norm_values.append(norm)
+                    start_end_segments.append(
+                        [head_start_position, np.add(head_start_position, up_head)]
+                    )
+
+                    norm_values.append(norm)
 
 
-                        start_end_segments.append(
-                            [head_start_position, np.add(head_start_position, down_head)]
-                        )
-                        norm_values.append(norm)
+                    start_end_segments.append(
+                        [head_start_position, np.add(head_start_position, down_head)]
+                    )
 
-                    '''
+                    norm_values.append(norm)
+
+
+                    
 
  
 

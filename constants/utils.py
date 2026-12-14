@@ -79,3 +79,6 @@ default_tick_prune = None
 
 # default axis to be given to graphical modules
 default_axis = None
+
+# the 3 edges of a triangle, expressed as index pairs for the 3 vertices
+triangle_edge_pairs = [(0,1),(0,2),(1,2)]
