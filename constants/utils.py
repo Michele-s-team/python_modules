@@ -81,4 +81,7 @@ default_tick_prune = None
 default_axis = None
 
 # the 3 edges of a triangle, expressed as index pairs for the 3 vertices
-triangle_edge_pairs = [(0,1),(0,2),(1,2)]
+triangle_edge_pairs = [(0,1), (0,2), (1,2)]
+
+# the 6 edges of a tetrahedron, expressed as index pairs for the 4 vertices
+tetrahedron_edge_pairs = [(0,1), (0,2), (1,2), (0,3), (1,3), (2,3)]

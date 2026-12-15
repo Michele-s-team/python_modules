@@ -7,9 +7,10 @@ from matplotlib.path import Path
 import numpy as np
 import pandas as pd
 from scipy.interpolate import CloughTocher2DInterpolator
-from scipy.interpolate import RBFInterpolator
+from scipy.interpolate import LinearNDInterpolator
 from scipy.interpolate import griddata
 from scipy.interpolate import interp1d
+from scipy.interpolate import RBFInterpolator
 
 import calculus.geometry as geo
 import constants.utils as const
@@ -818,6 +819,30 @@ def interpolating_function_2d_vector_field(data_v,
     V_y = CloughTocher2DInterpolator(points, values_v_y)
 
     return V_x, V_y
+
+
+def interpolating_function_3d_vector_field(data_v,
+                                           label_x_column=':0',
+                                           label_y_column=':1',
+                                           label_z_column=':2',
+                                           label_v_column='f'
+                                           ):
+
+    # points are the values of the coordinates x, y stored in data_v
+    points = []
+    points.extend([list(element) for element in zip(data_v[label_x_column], data_v[label_y_column], data_v[label_z_column])])
+
+    # values_v_* are the values of the vector field stored in data_v, on the points stored in points
+    values_v_x = data_v[label_v_column + label_x_column]
+    values_v_y = data_v[label_v_column + label_y_column]
+    values_v_z = data_v[label_v_column + label_z_column]
+
+    # Create interpolating functions
+    V_x = LinearNDInterpolator(points, values_v_x)
+    V_y = LinearNDInterpolator(points, values_v_y)
+    V_z = LinearNDInterpolator(points, values_v_z)
+
+    return V_x, V_y, V_z
 
 
 '''
