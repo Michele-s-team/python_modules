@@ -1,14 +1,16 @@
 
 import math
 from matplotlib.collections import LineCollection
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 import matplotlib.colors as mcolors
 from matplotlib.path import Path
 import numpy as np
 import pandas as pd
 from scipy.interpolate import CloughTocher2DInterpolator
-from scipy.interpolate import RBFInterpolator
+from scipy.interpolate import LinearNDInterpolator
 from scipy.interpolate import griddata
 from scipy.interpolate import interp1d
+from scipy.interpolate import RBFInterpolator
 
 import calculus.geometry as geo
 import constants.utils as const
@@ -398,6 +400,216 @@ def plot_2d_vector_field_scaled_length(ax, grid_r, grid_v, shaft_length, head_ov
                               0.0 + shaft_length * (vector_norm - norm_v_min)/(norm_v_max-norm_v_min), head_over_shaft_length, head_angle, line_width, arrow_color, alpha, z_order)
 
 
+
+'''
+plot a vector field defined on a 3d manifold
+
+Input values:
+    * Mandatory:
+        - 'ax': the axis where to plot
+        - 'grid_r': the grid where the vector field is defined, given as a list of two tables, one for each component of the position vector, of the form [X, Y, Z]. 
+            grid_r = [
+                        [
+                            [
+                                [x_0, ..., x_0], 
+                                [x_0, ..., x_0], 
+                                ..., 
+                                [x_0, ..., x_0]
+                            ],
+                            [
+                                [x_1, ..., x_1], 
+                                [x_1, ..., x_1], 
+                                ..., 
+                                [x_1, ..., x_1]
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [y_0, ..., y_0], 
+                                [y_1, ..., y_1], 
+                                ..., 
+                            ],
+                            [
+                                [y_0, ..., y_0], 
+                                [y_1, ..., y_1], 
+                                ...
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [z_0, z_1, ... ], 
+                                [z_0, z_1, ... ], 
+                                ..., 
+                            ],
+                            [
+                                [z_0, z_1, ... ], 
+                                [z_0, z_1, ... ], 
+                                ...
+                            ],
+                            ...
+                        ]
+                ]
+
+        - 'grid_v': the vector field on the grid, given as a list of two tables, one for each component of the vector field, of the form [V_x, V_y]. 
+                    grid_v = [
+                        [
+                            [
+                                [V_x_000, V_x_001, ....], 
+                                [V_x_010, V_x_011, ....], 
+                                ...
+                            ],
+                            [
+                                [V_x_100, V_x_101, ....], 
+                                [V_x_110, V_x_111, ....], 
+                                ...
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [V_y_000, V_y_001, ....], 
+                                [V_y_010, V_y_011, ....], 
+                                ...
+                            ],
+                            [
+                                [V_y_100, V_y_101, ....], 
+                                [V_y_110, V_y_111, ....], 
+                                ...
+                            ],
+                            ...
+                        ],
+
+                        [
+                            [
+                                [V_z_000, V_z_001, ....], 
+                                [V_z_010, V_z_011, ....], 
+                                ...
+                            ],
+                            [
+                                [V_z_100, V_z_101, ....], 
+                                [V_z_110, V_z_111, ....], 
+                                ...
+                            ],
+                            ...
+                        ]
+                ]
+       
+    * Optional:
+        - 'shaft_length' (const.default_shaft_length): length of the shaft of the arrows
+        - 'head_over_shaft_length' (const.default_head_over_shaft_length): ratio between the length of the head and the length of the shaft of the arrows
+        - 'head_angle' (const.default_head_angle): angle of between the head and the shaft of the arrows
+        - 'line_width' (const.default_line_width): line width of the arrows
+        - 'alpha' (const.default_alpha): transparency of the arrows, between 0 (fully transparent) and 1 (fully opaque)
+        - 'color' (const.default_color): color of the arrows, or 'color_from_map' to get the color from a colormap
+        - 'z_order' (onst.default_z_order): z-order of the arrows
+        - 'clip_on' (onst.default_clip_on): if False, the arrow will be plotted even if it lies outside the axes' limits
+        - 'threshold_arrow_length' (const.default_threshold_arrow_length): the threshold for arrow length, arrow with length smaller than this threshold will not be plotted 
+'''
+
+
+def plot_3d_vector_field(ax, grid_r, grid_v, 
+                         shaft_length=const.default_shaft_length, 
+                         head_over_shaft_length=const.default_head_over_shaft_length, head_angle=const.default_head_angle, 
+                         line_width=const.default_line_width, 
+                         alpha=const.default_alpha, 
+                         color=const.default_color, 
+                         z_order=const.default_z_order,
+                         clip_on=const.default_clip_on,
+                         threshold_arrow_length=const.default_threshold_arrow_length):
+
+    grid_norm_v, _, _, norm_v = norm_vector_field(grid_v)
+
+    head_length = head_over_shaft_length * shaft_length
+
+    
+    start_end_segments = []
+    norm_values = [] 
+
+    for i in range(len(grid_r[0])):
+        for j in range(len(grid_r[0][0])):
+            for k in range(len(grid_r[0][0][0])):
+
+                dr_shaft = np.array([grid_v[0][i, j, k], grid_v[1][i, j, k], grid_v[2][i, j, k]])
+                
+                if ((np.linalg.norm(dr_shaft) > threshold_arrow_length)):
+                    
+                    dr_shaft = dr_shaft * shaft_length / np.linalg.norm(dr_shaft)
+
+                    # polar angles of the direction `dr_shaft`
+                    theta_shaft = math.atan2(dr_shaft[2], np.sqrt(dr_shaft[0]**2 + dr_shaft[1]**2))
+                    phi_shaft = math.atan2(dr_shaft[1], dr_shaft[0])
+
+                    norm = norm_v(grid_norm_v[i, j, k]) 
+
+
+                    #add to start_end_segments the segment of the arrow shaft
+                    start_end_segments.append(
+                        [
+                            [grid_r[0][i, j, k], grid_r[1][i, j, k], grid_r[2][i, j, k]],
+                            np.add([grid_r[0][i, j, k], grid_r[1][i, j, k], grid_r[2][i, j, k]], dr_shaft)
+                        ]
+                    )
+
+                    norm_values.append(norm)
+
+                    
+                    # plot the heads
+                    # consider heads related to a fictitious arrow pointing up
+                    up_head = [- head_length * np.sin(head_angle * const.deg_to_rad), 0, -
+                            head_length * np.cos(head_angle * const.deg_to_rad)]
+                    down_head = [+ head_length * np.sin(head_angle * const.deg_to_rad), 0, -
+                                head_length * np.cos(head_angle * const.deg_to_rad)]
+                   
+                    # rotate up_head and down_head according to the angle theta_shaft
+                    up_head = np.matmul(gr.R(np.pi/2.0 - theta_shaft, phi_shaft), up_head)
+                    down_head = np.matmul(gr.R(np.pi/2.0 - theta_shaft, phi_shaft), down_head)
+
+                    head_start_position = np.add([grid_r[0][i, j, k], grid_r[1][i, j, k], grid_r[2][i, j, k]], dr_shaft)
+
+                    start_end_segments.append(
+                        [head_start_position, np.add(head_start_position, up_head)]
+                    )
+
+                    norm_values.append(norm)
+
+
+                    start_end_segments.append(
+                        [head_start_position, np.add(head_start_position, down_head)]
+                    )
+
+                    norm_values.append(norm)
+
+
+                    
+
+ 
+
+
+    if color == 'color_from_map':
+
+        lc = Line3DCollection(start_end_segments,
+                    linewidths=line_width,
+                    cmap=gr.cb.color_map_type,
+                    alpha=alpha,
+                    zorder=z_order)
+        
+        lc.set_array(np.array(norm_values))  # values in [0, 1] drive the colormap
+    
+    else:
+
+        lc = Line3DCollection(start_end_segments,
+            linewidths=line_width,
+            colors=color,
+            alpha=alpha,
+            zorder=z_order)
+
+    ax.add_collection(lc)
+
 '''
 plot a vector field by setting the shaft length of each arrow according
 to the norm of the vector and to a parameter shaft_length selected by the user
@@ -609,6 +821,30 @@ def interpolating_function_2d_vector_field(data_v,
     return V_x, V_y
 
 
+def interpolating_function_3d_vector_field(data_v,
+                                           label_x_column=':0',
+                                           label_y_column=':1',
+                                           label_z_column=':2',
+                                           label_v_column='f'
+                                           ):
+
+    # points are the values of the coordinates x, y stored in data_v
+    points = []
+    points.extend([list(element) for element in zip(data_v[label_x_column], data_v[label_y_column], data_v[label_z_column])])
+
+    # values_v_* are the values of the vector field stored in data_v, on the points stored in points
+    values_v_x = data_v[label_v_column + label_x_column]
+    values_v_y = data_v[label_v_column + label_y_column]
+    values_v_z = data_v[label_v_column + label_z_column]
+
+    # Create interpolating functions
+    V_x = LinearNDInterpolator(points, values_v_x)
+    V_y = LinearNDInterpolator(points, values_v_y)
+    V_z = LinearNDInterpolator(points, values_v_z)
+
+    return V_x, V_y, V_z
+
+
 '''
 interpolate a two-dimensional vector field living on a square region, by treating separately the interpolation on the bottom edge of the square. On this edge, the vector field is interpolated with a one-dimensional interpolation, while on the rest of the square a two-dimensional RBF interpolation is used.
 Input values:
@@ -740,11 +976,11 @@ def interpolate_2d_vector_field_layer(data_v, mins, maxs, n_bins_v,
     return X, Y, v_x, v_y, grid_norm_v, norm_v_min, norm_v_max, norm_v
 
 '''
-interpolate a two-dimensional vector field living on a plane
+interpolate a two-dimensional vector field
 
 Input values:
     - 'data': data where the values of the vector field, on an arbitrary set of points, xy, are stored
-    - 'min', 'maxs': limits of the rectangular region where to interpolate
+    - 'mins', 'maxs': limits of the rectangular region where to interpolate
     - 'n_bins_v': number of bins along each axis of the rectangular region where to interpolate
     - 'label_x_column': label of the x axis in data_v
     - 'label_y_column': label of the y axis in data_v
@@ -796,6 +1032,76 @@ def interpolate_2d_vector_field(data, mins, maxs, n_bins_v,
     grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field([v_x, v_y])
 
     return X, Y, v_x, v_y, grid_norm_v, norm_v_min, norm_v_max, norm_v
+
+
+
+'''
+interpolate a three-dimensional vector field
+
+Input values:
+    * Mandatory: 
+        - 'data': data where the values of the vector field, on an arbitrary set of points, xyz, are stored
+        - 'mins', 'maxs': limits of the rectangular region where to interpolate
+        - 'n_bins_v': number of bins along each axis of the rectangular region where to interpolate
+    * Optional:
+        - 'label_x_column' (':0'): label of the x axis in data_v
+        - 'label_y_column' (':1'): label of the y axis in data_v
+        - 'label_z_column' (':2'): label of the z axis in data_v
+        - 'label_v_column' ('f): label of the vector field in data_v
+
+Return values: 
+    - 'X' the table of the x coordinates of interpolated points
+    - 'Y' the table of the y coordinates of interpolated points
+    - 'Z' the table of the y coordinates of interpolated points
+    - 'v_x' the table of the x components of the interpolated vector field
+    - 'v_y' the table of the y components of the interpolated vector field
+    - 'v_z' the table of the y components of the interpolated vector field
+    - 'grid_norm_v' the table of the norm of the interpolated vector field
+    - 'norm_v_min' the minimum of the norm of the interpolated vector field
+    - 'norm_v_max' the maximum of the norm of the interpolated vector field
+    - 'norm_v' the normalization function for color maps, with respect to the norm of the
+'''
+def interpolate_3d_vector_field(data, mins, maxs, n_bins_v,
+                                label_x_column=':0',
+                                label_y_column=':1',
+                                label_z_column=':2',
+                                label_v_column='f'):
+    
+    # remove duplicates in data which have the same value of 'x' and 'y'
+    data_no_duplicates = data.drop_duplicates(subset=[":0", ":1", ":2"])
+
+    # X, Y, Z are the values of x, y and z coordinates over a mesh composed of tiled rectangles
+    X, Y, Z = np.meshgrid(
+        np.linspace(mins[0], maxs[0], n_bins_v[0]), 
+        np.linspace(mins[1], maxs[1], n_bins_v[1]),
+        np.linspace(mins[2], maxs[2], n_bins_v[2]),
+    indexing='ij')
+
+    # `points` are the values of x,y,z stored in `data`
+    points = []
+    points.extend([list(element) for element in zip(
+        data_no_duplicates[label_x_column], data_no_duplicates[label_y_column], data_no_duplicates[label_z_column])])
+
+    # `values_v_*` are the values of the vector field stored in `data`, on the points stored in `points`
+    values_v_x = data_no_duplicates[label_v_column + label_x_column]
+    values_v_y = data_no_duplicates[label_v_column + label_y_column]
+    values_v_z = data_no_duplicates[label_v_column + label_z_column]
+
+
+    # interpolate the vector field on the grid X, Y, Z with extrapolation
+    rbf_x = RBFInterpolator(points, values_v_x, kernel='thin_plate_spline')
+    rbf_y = RBFInterpolator(points, values_v_y, kernel='thin_plate_spline')
+    rbf_z = RBFInterpolator(points, values_v_z, kernel='thin_plate_spline')
+
+    v_x = rbf_x(np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])).reshape(X.shape)
+    v_y = rbf_y(np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])).reshape(X.shape)
+    v_z = rbf_z(np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])).reshape(X.shape)
+
+    grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field([v_x, v_y, v_z])
+
+    return X, Y, Z, v_x, v_y, v_z, grid_norm_v, norm_v_min, norm_v_max, norm_v
+
+
 
 
 '''
