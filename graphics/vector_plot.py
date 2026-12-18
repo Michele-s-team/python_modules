@@ -1007,7 +1007,7 @@ def interpolate_vector_field(data, mins, maxs, n_bins_v,
     data_no_duplicates = data.drop_duplicates(subset=column_labels[:d])
 
     # X = [values of x coordinates over a mesh composed of tiled rectangles, values of y coordinates over a mesh composed of tiled rectangles, ...]
-    X = np.meshgrid(np.linspace(mins[0], maxs[0], n_bins_v[0]), np.linspace(mins[1], maxs[1], n_bins_v[1]),
+    X = np.meshgrid(*[np.linspace(mins[i], maxs[i], n_bins_v[i]) for i in range(d)],
                        indexing='ij')
     # points are the values of x,y stored in data
     points = []
