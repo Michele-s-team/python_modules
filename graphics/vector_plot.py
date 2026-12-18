@@ -1013,20 +1013,15 @@ def interpolate_vector_field(data, mins, maxs, n_bins_v,
     points = []
     points.extend([list(element) for element in zip(*[data_no_duplicates[column_labels[i]] for i in range(d)])])
 
-    # values_v_* are the values of the vector field stored in data, on the points stored in points
-    values_v_x = data_no_duplicates[label_v_column + label_x_column]
-    values_v_y = data_no_duplicates[label_v_column + label_y_column]
+    # values_v =  [values of v_x stored in data, on the points stored in points, values of v_y stored in data, on the points stored in points, ...]
+    values_v = [data_no_duplicates[label_v_column + column_labels[i]] for i in range(d)]
 
-    # # interpolate the vector field on the grid X, Y
-    # v_x = griddata(points, values_v_x, (X, Y), method='cubic')
-    # v_y = griddata(points, values_v_y, (X, Y), method='cubic')
+    # interpolate the vector field on the grid X, Y, ... with extrapolation
+    rbf_interpolator = [RBFInterpolator(points, values_v[i], kernel='thin_plate_spline') for i in range(d)]
 
-    # interpolate the vector field on the grid X, Y with extrapolation
-    rbf_x = RBFInterpolator(points, values_v_x, kernel='thin_plate_spline')
-    rbf_y = RBFInterpolator(points, values_v_y, kernel='thin_plate_spline')
 
-    v_x = rbf_x(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
-    v_y = rbf_y(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
+    v = [(rbf_interpolator[i](np.column_stack([X[i].ravel() for i in range(d)]))).reshape(X[0].shape) for i in range(d)]
+    # v_y = rbf_y(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
 
     grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field([v_x, v_y])
 
