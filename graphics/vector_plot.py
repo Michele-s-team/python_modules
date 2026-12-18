@@ -1023,9 +1023,9 @@ def interpolate_vector_field(data, mins, maxs, n_bins_v,
     v = [(rbf_interpolator[i](np.column_stack([X[i].ravel() for i in range(d)]))).reshape(X[0].shape) for i in range(d)]
     # v_y = rbf_y(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
 
-    grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field([v_x, v_y])
+    grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field(v)
 
-    return X, Y, v_x, v_y, grid_norm_v, norm_v_min, norm_v_max, norm_v
+    return X, v, grid_norm_v, norm_v_min, norm_v_max, norm_v
 
 
 
