@@ -987,11 +987,11 @@ Input values:
 
 Return values: 
     - 'X': [table of the x coordinates of interpolated points, table of the y coordinates of interpolated points, ...]
-    - 'v': [table of the x components of the interpolated vector field, table of the y components of the interpolated vector field, ...]
-    - 'grid_norm_v' the table of the norm of the interpolated vector field
-    - 'norm_v_min' the minimum of the norm of the interpolated vector field
-    - 'norm_v_max' the maximum of the norm of the interpolated vector field
-    - 'norm_v' the normalization function for color maps, with respect to the norm of the
+    - 'V': [table of the x components of the interpolated vector field, table of the y components of the interpolated vector field, ...]
+    - 'grid_norm_V' the table of the norm of the interpolated vector field
+    - 'norm_V_min' the minimum of the norm of the interpolated vector field
+    - 'norm_V_max' the maximum of the norm of the interpolated vector field
+    - 'norm_V' the normalization function for color maps, with respect to the norm of the
 '''
 
 
@@ -1013,19 +1013,17 @@ def interpolate_vector_field(data, mins, maxs, n_bins_v,
     points = []
     points.extend([list(element) for element in zip(*[data_no_duplicates[column_labels[i]] for i in range(d)])])
 
-    # values_v =  [values of v_x stored in data, on the points stored in points, values of v_y stored in data, on the points stored in points, ...]
-    values_v = [data_no_duplicates[label_v_column + column_labels[i]] for i in range(d)]
+    # values_V =  [values of v_x stored in data, on the points stored in points, values of v_y stored in data, on the points stored in points, ...]
+    values_V = [data_no_duplicates[label_v_column + column_labels[i]] for i in range(d)]
 
     # interpolate the vector field on the grid X, Y, ... with extrapolation
-    rbf_interpolator = [RBFInterpolator(points, values_v[i], kernel='thin_plate_spline') for i in range(d)]
+    rbf_interpolator = [RBFInterpolator(points, values_V[i], kernel='thin_plate_spline') for i in range(d)]
 
+    V = [(rbf_interpolator[i](np.column_stack([X[i].ravel() for i in range(d)]))).reshape(X[0].shape) for i in range(d)]
 
-    v = [(rbf_interpolator[i](np.column_stack([X[i].ravel() for i in range(d)]))).reshape(X[0].shape) for i in range(d)]
-    # v_y = rbf_y(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
+    grid_norm_V, norm_V_min, norm_V_max, norm_V = norm_vector_field(V)
 
-    grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field(v)
-
-    return X, v, grid_norm_v, norm_v_min, norm_v_max, norm_v
+    return X, V, grid_norm_V, norm_V_min, norm_V_max, norm_V
 
 
 

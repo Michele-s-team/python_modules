@@ -90,13 +90,13 @@ def round_base_10(x):
         return 0
     
 '''
-compute min and max of the norm of an interpolated 2d vector field across multiple snapshots of the vector field
+compute min and max of the norm of an interpolated vector field across multiple snapshots of the vector field
 Input values: 
-    -  'n_min', 'n_max', 'stride': ids of the first and last snapshot, and snapshot stride to consider while running through the snapshots
+    - 'n_min', 'n_max', 'stride': ids of the first and last snapshot, and snapshot stride to consider while running through the snapshots
     - 'file_path': the path of the file, e.g. '/solution/'
     - 'file_name': the pattern of the file name, e.g. 'v_n_' to look through all filed v_n_*
     - 'n_bins' : [n_x, n_y] the bins used to make the interpolation 
-    - 'min_max': [[min_x, min_y], [max_x, max_y]] the boundaries of the rectangular region where the interpolation will be made
+    - 'min_max': [[min_x, min_y, ...], [max_x, max_y, ...]] the boundaries of the rectangular region where the interpolation will be made
 
 Return values:
     - 'norm_v_min_max': [norm_v_min, norm_v_max] the minimal and maximal value of the norm found 
@@ -106,11 +106,11 @@ def min_max_interpolated_2d_vector_field(n_min, n_max, stride, file_path, file_n
     # initialize norm_v_min_max
     norm_v_min_max = [np.inf,-np.inf]
     
-    for n_snapshot in range(n_min, n_max+1, stride):
+    for n_snapshot in range(n_min, n_max + 1, stride):
     
-        data_v = pd.read_csv(os.path.join(file_path, file_name) + str(n_snapshot) + '.csv')
+        data_v = pd.read_csv(os.path.join(file_path, f'file_name{n_snapshot}.csv'))
 
-        _, _, _, _, _, norm_v_min, norm_v_max, _ = vp.interpolate_2d_vector_field(
+        _, _, _, _, _, norm_v_min, norm_v_max, _ = vp.interpolate_vector_field(
                                                                                     data_v,
                                                                                     min_max[0],
                                                                                     min_max[1],
@@ -125,41 +125,6 @@ def min_max_interpolated_2d_vector_field(n_min, n_max, stride, file_path, file_n
     
     return norm_v_min_max
 
-'''
-compute min and max of the norm of an interpolated 3d vector field across multiple snapshots of the vector field
-Input values: 
-    - 'n_min', 'n_max', 'stride': ids of the first and last snapshot, and snapshot stride to consider while running through the snapshots
-    - 'file_path': the path of the file, e.g. '/solution/'
-    - 'file_name': the pattern of the file name, e.g. 'v_n_' to look through all filed v_n_*
-    - 'n_bins' : [n_x, n_y, n_z] the bins used to make the interpolation 
-    - 'min_max': [[min_x, min_y, min_z], [max_x, max_y, max_z]] the boundaries of the rectangular region where the interpolation will be made
-
-Return values:
-    - 'norm_v_min_max': [norm_v_min, norm_v_max] the minimal and maximal value of the norm found 
-'''
-def min_max_interpolated_3d_vector_field(n_min, n_max, stride, file_path, file_name, n_bins, min_max):
-    
-    # initialize norm_v_min_max
-    norm_v_min_max = [np.inf,-np.inf]
-    
-    for n_snapshot in range(n_min, n_max+1, stride):
-    
-        data_v = pd.read_csv(os.path.join(file_path, file_name) + str(n_snapshot) + '.csv')
-
-        _, _, _, _, _, _, _, norm_v_min, norm_v_max, _ = vp.interpolate_3d_vector_field(
-                                                                                    data_v,
-                                                                                    min_max[0],
-                                                                                    min_max[1],
-                                                                                    n_bins
-                                                                                )
-        
-        if norm_v_min < norm_v_min_max[0]:
-            norm_v_min_max[0] = norm_v_min
-            
-        if norm_v_max > norm_v_min_max[1]:
-            norm_v_min_max[1] = norm_v_max
-    
-    return norm_v_min_max
 
 '''
 compute the min and max of a field stored in a csv file
