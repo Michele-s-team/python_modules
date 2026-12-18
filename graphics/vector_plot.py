@@ -1026,66 +1026,6 @@ def interpolate_vector_field(data, mins, maxs, n_bins_v,
 
 
 
-'''
-interpolate a two-dimensional vector field
-
-Input values:
-    - 'data': data where the values of the vector field, on an arbitrary set of points, xy, are stored
-    - 'mins', 'maxs': limits of the rectangular region where to interpolate
-    - 'n_bins_v': number of bins along each axis of the rectangular region where to interpolate
-    - 'label_x_column': label of the x axis in data_v
-    - 'label_y_column': label of the y axis in data_v
-    - 'label_v_column': label of the vector field in data_v
-
-Return values: 
-    - 'X' the table of the x coordinates of interpolated points
-    - 'Y' the table of the y coordinates of interpolated points
-    - 'v_x' the table of the x components of the interpolated vector field
-    - 'v_y' the table of the y components of the interpolated vector field
-    - 'grid_norm_v' the table of the norm of the interpolated vector field
-    - 'norm_v_min' the minimum of the norm of the interpolated vector field
-    - 'norm_v_max' the maximum of the norm of the interpolated vector field
-    - 'norm_v' the normalization function for color maps, with respect to the norm of the
-'''
-
-
-def interpolate_2d_vector_field(data, mins, maxs, n_bins_v,
-                                label_x_column=':0',
-                                label_y_column=':1',
-                                label_v_column='f'):
-    
-    # remove duplicates in data which have the same value of 'x' and 'y'
-    data_no_duplicates = data.drop_duplicates(subset=[":0", ":1"])
-
-    # X, Y are the values of x and y coordinated over a mesh composed of tiled rectangles
-    X, Y = np.meshgrid(np.linspace(mins[0], maxs[0], n_bins_v[0]), np.linspace(mins[1], maxs[1], n_bins_v[1]),
-                       indexing='ij')
-    # points are the values of x,y stored in data
-    points = []
-    points.extend([list(element) for element in zip(
-        data_no_duplicates[label_x_column], data_no_duplicates[label_y_column])])
-
-    # values_v_* are the values of the vector field stored in data, on the points stored in points
-    values_v_x = data_no_duplicates[label_v_column + label_x_column]
-    values_v_y = data_no_duplicates[label_v_column + label_y_column]
-
-    # # interpolate the vector field on the grid X, Y
-    # v_x = griddata(points, values_v_x, (X, Y), method='cubic')
-    # v_y = griddata(points, values_v_y, (X, Y), method='cubic')
-
-    # interpolate the vector field on the grid X, Y with extrapolation
-    rbf_x = RBFInterpolator(points, values_v_x, kernel='thin_plate_spline')
-    rbf_y = RBFInterpolator(points, values_v_y, kernel='thin_plate_spline')
-
-    v_x = rbf_x(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
-    v_y = rbf_y(np.column_stack([X.ravel(), Y.ravel()])).reshape(X.shape)
-
-    grid_norm_v, norm_v_min, norm_v_max, norm_v = norm_vector_field([v_x, v_y])
-
-    return X, Y, v_x, v_y, grid_norm_v, norm_v_min, norm_v_max, norm_v
-
-
-
 
 '''
 interpolate a vector field normal to a manifold in the Monge gauge
