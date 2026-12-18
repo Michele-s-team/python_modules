@@ -994,7 +994,6 @@ Return values:
     - 'norm_V' the normalization function for color maps, with respect to the norm of the
 '''
 
-
 def interpolate_vector_field(data, mins, maxs, n_bins_v,
                                 column_labels=const.default_column_labels,
                                 label_v_column=const.default_label_format):
