@@ -99,31 +99,31 @@ Input values:
     - 'min_max': [[min_x, min_y, ...], [max_x, max_y, ...]] the boundaries of the rectangular region where the interpolation will be made
 
 Return values:
-    - 'norm_v_min_max': [norm_v_min, norm_v_max] the minimal and maximal value of the norm found 
+    - 'norm_V_min_max': [norm_V_min, norm_V_max] the minimal and maximal value of the norm found 
 '''
-def min_max_interpolated_2d_vector_field(n_min, n_max, stride, file_path, file_name, n_bins, min_max):
+def min_max_interpolated_vector_field(n_min, n_max, stride, file_path, file_name, n_bins, min_max):
     
     # initialize norm_v_min_max
-    norm_v_min_max = [np.inf,-np.inf]
+    norm_V_min_max = [np.inf,-np.inf]
     
     for n_snapshot in range(n_min, n_max + 1, stride):
     
-        data_v = pd.read_csv(os.path.join(file_path, f'file_name{n_snapshot}.csv'))
+        data_v = pd.read_csv(os.path.join(file_path, file_name + f'{n_snapshot}.csv'))
 
-        _, _, _, _, _, norm_v_min, norm_v_max, _ = vp.interpolate_vector_field(
-                                                                                    data_v,
-                                                                                    min_max[0],
-                                                                                    min_max[1],
-                                                                                    n_bins
-                                                                                )
+        _, _, _, norm_V_min, norm_V_max, _ = vp.interpolate_vector_field(
+                                                                        data_v,
+                                                                        min_max[0],
+                                                                        min_max[1],
+                                                                        n_bins
+                                                                        )
         
-        if norm_v_min < norm_v_min_max[0]:
-            norm_v_min_max[0] = norm_v_min
+        if norm_V_min < norm_V_min_max[0]:
+            norm_V_min_max[0] = norm_V_min
             
-        if norm_v_max > norm_v_min_max[1]:
-            norm_v_min_max[1] = norm_v_max
+        if norm_V_max > norm_V_min_max[1]:
+            norm_V_min_max[1] = norm_V_max
     
-    return norm_v_min_max
+    return norm_V_min_max
 
 
 '''
