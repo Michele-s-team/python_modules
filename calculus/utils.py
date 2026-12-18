@@ -107,6 +107,8 @@ def min_max_interpolated_vector_field(n_min, n_max, stride, file_path, file_name
     norm_V_min_max = [np.inf,-np.inf]
     
     for n_snapshot in range(n_min, n_max + 1, stride):
+
+        print(f'--- n = {n_snapshot}')
     
         data_v = pd.read_csv(os.path.join(file_path, file_name + f'{n_snapshot}.csv'))
 
