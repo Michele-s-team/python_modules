@@ -1011,8 +1011,7 @@ def interpolate_vector_field(data, mins, maxs, n_bins_v,
                        indexing='ij')
     # points are the values of x,y stored in data
     points = []
-    points.extend([list(element) for element in zip(
-        data_no_duplicates[label_x_column], data_no_duplicates[label_y_column])])
+    points.extend([list(element) for element in zip(*[data_no_duplicates[column_labels[i]] for i in range(d)])])
 
     # values_v_* are the values of the vector field stored in data, on the points stored in points
     values_v_x = data_no_duplicates[label_v_column + label_x_column]
