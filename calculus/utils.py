@@ -319,36 +319,36 @@ Return values:
 '''
 def X_cur_min_max_abs(snapshot_min, snapshot_max, snapshot_stride, snapshot_nodal_values_path, X_ref_min_max, n_bins):
     
-    X_cur_min_max_abs = [[np.inf,-np.inf],[np.inf,-np.inf]]
+    value_X_cur_min_max_abs = [[np.inf,-np.inf], [np.inf,-np.inf]]
 
     # run through all snapshots
     for n_snapshot in range(snapshot_min, snapshot_max, snapshot_stride):
 
         data_u_msh = pd.read_csv(os.path.join(snapshot_nodal_values_path, 'u_n_' + str(n_snapshot) + '.csv'))
 
-        X_ref, Y_ref, u_n_X, u_n_Y, _, _, _, _ = vp.interpolate_2d_vector_field(data_u_msh,
+        [X_ref, Y_ref], [u_n_X, u_n_Y], _, _, _, _ = vp.interpolate_vector_field(data_u_msh,
                                                                                 [X_ref_min_max[0][0], X_ref_min_max[1][0]],
-                                                                                [X_ref_min_max[0][1] - X_ref_min_max[0][0], X_ref_min_max[1][1] - X_ref_min_max[1][0]],
+                                                                                [X_ref_min_max[0][1], X_ref_min_max[1][1]],
                                                                                 n_bins)
         
-        #X_curr, Y_curr are the positions of the mesh nodes in the current configuration    
-        X_curr = np.array(lis.add_lists_of_lists(X_ref, u_n_X))
+        #X_cur, Y_cur are the positions of the mesh nodes in the current configuration    
+        X_cur = np.array(lis.add_lists_of_lists(X_ref, u_n_X))
         Y_curr = np.array(lis.add_lists_of_lists(Y_ref, u_n_Y))
 
         # compute the min-max of the snapshot in the current configuration
-        X_curr_min_max = [lis.min_max(X_curr),lis.min_max(Y_curr)]
+        X_cur_min_max = [lis.min_max(X_cur),lis.min_max(Y_curr)]
         
         # update the absolute min and max according to the min-max of the snapshot 
         for i in range(2):
-            if X_curr_min_max[i][0] < X_cur_min_max_abs[i][0]:
-                X_cur_min_max_abs[i][0] = X_curr_min_max[i][0]
+            if X_cur_min_max[i][0] < value_X_cur_min_max_abs[i][0]:
+                value_X_cur_min_max_abs[i][0] = X_cur_min_max[i][0]
                 
-            if X_curr_min_max[i][1] > X_cur_min_max_abs[i][1]:
-                X_cur_min_max_abs[i][1] = X_curr_min_max[i][1]
+            if X_cur_min_max[i][1] > value_X_cur_min_max_abs[i][1]:
+                value_X_cur_min_max_abs[i][1] = X_cur_min_max[i][1]
                 
 
-    return X_cur_min_max_abs
-# 
+    return value_X_cur_min_max_abs
+#
 
 '''
 return an estimate of the number of DOFs in a mesh with N nodes for a scalar field defined on a continuous space
