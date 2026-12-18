@@ -85,3 +85,11 @@ triangle_edge_pairs = [(0,1), (0,2), (1,2)]
 
 # the 6 edges of a tetrahedron, expressed as index pairs for the 4 vertices
 tetrahedron_edge_pairs = [(0,1), (0,2), (1,2), (0,3), (1,3), (2,3)]
+
+# default values of column labels for vector field
+
+default_x_column_label = ':0'
+default_y_column_label = ':1'
+default_z_column_label = ':2'
+
+default_column_labels = [default_x_column_label, default_y_column_label, default_z_column_label]
