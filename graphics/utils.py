@@ -21,8 +21,7 @@ import list.utils as lis
 import graphics.ticks as ti
 import text.utils as text
 
-epsilon = 1e-6
-epsilon_axes = 5e-2
+# epsilon = 1e-6
 
 '''
 plot a three-dimensional axis
@@ -1752,21 +1751,21 @@ def set_axes_limits(ax, mins, maxs):
     if len(lengths) == 2:
 
         ax.set(
-            xlim=[mins[0] - epsilon_axes * lengths[0],
-                  maxs[0] + epsilon_axes * lengths[0]],
-            ylim=[mins[1] - epsilon_axes * lengths[1],
-                  maxs[1] + epsilon_axes * lengths[1]]
+            xlim=[mins[0] - const.epsilon_axes * lengths[0],
+                  maxs[0] + const.epsilon_axes * lengths[0]],
+            ylim=[mins[1] - const.epsilon_axes * lengths[1],
+                  maxs[1] + const.epsilon_axes * lengths[1]]
         )
 
     elif len(lengths) == 3:
 
         ax.set(
-            xlim=[mins[0] - epsilon_axes * lengths[0],
-                  maxs[0] + epsilon_axes * lengths[0]],
-            ylim=[mins[1] - epsilon_axes * lengths[1],
-                  maxs[1] + epsilon_axes * lengths[1]],
-            zlim=[mins[2] - epsilon_axes * lengths[2],
-                  maxs[2] + epsilon_axes * lengths[2]]
+            xlim=[mins[0] - const.epsilon_axes * lengths[0],
+                  maxs[0] + const.epsilon_axes * lengths[0]],
+            ylim=[mins[1] - const.epsilon_axes * lengths[1],
+                  maxs[1] + const.epsilon_axes * lengths[1]],
+            zlim=[mins[2] - const.epsilon_axes * lengths[2],
+                  maxs[2] + const.epsilon_axes * lengths[2]]
         )
 
 
@@ -1914,7 +1913,7 @@ def interpolate_1d_function(data, n_bins, x_min=None, x_max=None, interpolation_
 
 
 '''
-interpolate a set of discrete data for a surface f(x, y) into agrid  of points. If the original data does not cover a region of the grid of points, extrapolation is used.
+interpolate a set of discrete data for a surface f(x, y) into a grid of points. If the original data does not cover a region of the grid of points, extrapolation is used.
 
 - Input values:
     * Mandatory:
@@ -1975,7 +1974,7 @@ def interpolate_surface(data, mins, maxs, n_bins,
 
 
 '''
-given a set of discrete data for a curve in a two-dimensional planer, interpolate it into a grid of  points
+given a set of discrete data for a curve in a two-dimensional plane, interpolate it into a grid of  points
 Input values:
     - 'data'  < class 'pandas.core.frame.DataFrame' >: the array containing the values of the curve
     - 'x_min', 'x_max' < class 'float' >: the bounds of the interval for the parameter t by which the curve is parameterized
@@ -2179,15 +2178,17 @@ def plot_circle(ax, r, cr, color, line_width, z_order):
 
 '''
 plot a rectangle
-- 'ax' the axis where to plot the rectangle
-- 'p_left_bottom' the left bottom point of the rectangle
-- 'L', 'h': width and height of the rectangle
-- 'color': the color of the rectangle
-- 'line_width': the line width of the rectangle
-- 'z_order' the z_order of the rectangle
+
+Input values: 
+    - 'ax' the axis where to plot the rectangle
+    - 'p_left_bottom' the left bottom point of the rectangle
+    - 'L', 'h': width and height of the rectangle
+    - 'color': the color of the rectangle
+    - 'line_width': the line width of the rectangle
+    - 'z_order' the z_order of the rectangle
 
 Return values:
-- 'rectangle': a list of the rectangle segments
+    - 'rectangle': a list of the rectangle segments
 '''
 
 

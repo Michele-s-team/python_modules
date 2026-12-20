@@ -93,3 +93,6 @@ default_y_column_label = ':1'
 default_z_column_label = ':2'
 
 default_column_labels = [default_x_column_label, default_y_column_label, default_z_column_label]
+
+# small number used for axes
+epsilon_axes = 5e-2
