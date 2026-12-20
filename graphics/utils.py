@@ -915,11 +915,13 @@ def create_3d_disk(center, radius, num_points, color):
 
 # the radius of the cone as a function of z
 def rho_cone(z, r_A_cone, r_B_cone, z_A_cone, z_B_cone, L, h):
+
     return (h / L * (r_B_cone + (r_A_cone - r_B_cone) / (z_A_cone - z_B_cone) * (z - z_B_cone)))
 
 
 # tabulate the coordinates of the cone surface and return them as a 3d vector
 def tabulate_cone(z_A_cone, z_B_cone, r_A_cone, r_B_cone, cr, L, h):
+
     z_cone, theta_cone = np.mgrid[z_A_cone:z_B_cone:100j, 0:2 * (np.pi):100j]
     X_cone = cr[0] + rho_cone(z_cone, r_A_cone, r_B_cone,
                               z_A_cone, z_B_cone, L, h) * np.cos(theta_cone)
@@ -932,6 +934,7 @@ def tabulate_cone(z_A_cone, z_B_cone, r_A_cone, r_B_cone, cr, L, h):
 
 # tabulate the coordinates of the cylinder surface and return them as a 3d vector
 def tabulate_cylinder(z_top, z_bottom, r, cr, z_min, scale_factor):
+
     z_A, z_B = set_cylinder(r, z_top, z_bottom, z_min, scale_factor)
 
     z, theta = np.mgrid[z_A:z_B:100j, 0:2 * (np.pi):100j]
@@ -954,6 +957,7 @@ Return values:
 
 
 def tabulate_analytical_surface(f, mins, maxs, n_bins, mask=None):
+
     X, Y = np.mgrid[mins[0]:maxs[0]:n_bins[0]
                     * 1j, mins[1]:maxs[1]:n_bins[1] * 1j]
     Z = f(X, Y)
@@ -978,8 +982,8 @@ plot a surface given by an analytical expression
 
 '''
 
-
 def plot_analytical_surface(ax, f, mins, maxs, n_bins, color, alpha, z_order, mask=None):
+
     if mask is None:
 
         X, Y, Z = tabulate_analytical_surface(f, mins, maxs, n_bins)
@@ -996,10 +1000,11 @@ def plot_analytical_surface(ax, f, mins, maxs, n_bins, color, alpha, z_order, ma
 
 
 def gamma_x(t, mins, maxs, f, y):
+
     return [mins[0] + (maxs[0] - mins[0]) * t, y, f(mins[0] + (maxs[0] - mins[0]) * t, y)]
 
-
 def gamma_y(t, mins, maxs, f, x):
+    
     return [x, mins[0] + (maxs[0] - mins[0]) * t, f(x, mins[0] + (maxs[0] - mins[0]) * t)]
 
 
