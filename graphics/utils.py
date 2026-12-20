@@ -833,7 +833,7 @@ def plot_2d_axis(
 
 
 def set_inside_disk(X, Y, cr, r, grid, value):
-    
+
     # Compute the distance from the center
     distance_from_center = np.sqrt((X - cr[0]) ** 2 + (Y - cr[1]) ** 2)
 
@@ -898,8 +898,8 @@ set the values of 'grid' to 'value' in the ring between two circles: a circle wi
 Here 'X' and 'Y' are the grid values on the xy axis
 '''
 
-
 def set_in_ring(X, Y, cr, r, cR, R, grid, value):
+
     set_inside_disk(X, Y, cr, r, grid, value)
     set_outside_disk(X, Y, cR, R, grid, value)
 
