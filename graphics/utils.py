@@ -1004,7 +1004,7 @@ def gamma_x(t, mins, maxs, f, y):
     return [mins[0] + (maxs[0] - mins[0]) * t, y, f(mins[0] + (maxs[0] - mins[0]) * t, y)]
 
 def gamma_y(t, mins, maxs, f, x):
-    
+
     return [x, mins[0] + (maxs[0] - mins[0]) * t, f(x, mins[0] + (maxs[0] - mins[0]) * t)]
 
 
@@ -1022,6 +1022,7 @@ Return vallues:
 
 
 def plot_analytical_grid(ax, f, mins, maxs, n_curves, n_bins, color, line_width, z_order, mask):
+
     X = np.mgrid[mins[0]:maxs[0]:n_curves[0] * 1j]
     Y = np.mgrid[mins[1]:maxs[1]:n_curves[1] * 1j]
 
@@ -1052,15 +1053,17 @@ def plot_analytical_grid(ax, f, mins, maxs, n_curves, n_bins, color, line_width,
 
 '''
 plot a point
-- 'ax': the axis where the point will be plotted
-- 'r': the point coordinates
-- 'color': the point color
-- 'point_size': the size of the point
-- 'legend': the legend of the point
-- 'z_order': the z_order of the point
+
+Input values: 
+    - 'ax': the axis where the point will be plotted
+    - 'r': the point coordinates
+    - 'color': the point color
+    - 'point_size': the size of the point
+    - 'legend': the legend of the point
+    - 'z_order': the z_order of the point
 
 Return values:
-- 'point': the point
+    - 'point': the point
 '''
 
 
