@@ -1856,8 +1856,9 @@ def R(theta, phi):
 
 '''
 remove axis 'axis'
+Input values: 
+    - `axis`: the axis to be removed
 '''
-
 
 def remove_axis(axis):
     axis.clear()
