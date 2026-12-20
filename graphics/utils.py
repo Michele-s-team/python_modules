@@ -1145,17 +1145,17 @@ def tabulate_analytical_curve_2d(f, t_min, t_max, n_bins):
 
 '''
 plot a curve defined by an analytical function
-- 'ax': the axes where the plot will be made
-- 'f': the parametric function f(t) = (x(t), y(t), z(t)) of the curve
-- 't_min', 't_max', the minimum and maximum values of the curve parameter t
-- 'n_bins': the nunber of bins in which the interval will be divided
-- 'color': the color of the curve
-- 'z_order': the z-order of the curve
-- 'line_width': the linewidth of the curve
 
+Input values: 
+    - 'ax': the axes where the plot will be made
+    - 'f': the parametric function f(t) = (x(t), y(t), z(t)) of the curve
+    - 't_min', 't_max', the minimum and maximum values of the curve parameter t
+    - 'n_bins': the nunber of bins in which the interval will be divided
+    - 'color': the color of the curve
+    - 'z_order': the z-order of the curve
+    - 'line_width': the linewidth of the curve
 Return values:
-the plotted curve
-
+    - the plotted curve
 '''
 
 
