@@ -833,6 +833,7 @@ def plot_2d_axis(
 
 
 def set_inside_disk(X, Y, cr, r, grid, value):
+    
     # Compute the distance from the center
     distance_from_center = np.sqrt((X - cr[0]) ** 2 + (Y - cr[1]) ** 2)
 
