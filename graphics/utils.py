@@ -1879,10 +1879,10 @@ def remove_all_axes(fig):
 
 '''
 delete all axes of a figure: unlike 'remove_all_axes', this method uses 'delaxes' to remove the axes
-Input values:
-- 'fig': the figure whose axes will be rewmoved
-'''
 
+Input values:
+    - 'fig': the figure whose axes will be rewmoved
+'''
 
 def delete_all_axes(fig):
     for ax in fig.axes[:]:
@@ -1891,17 +1891,16 @@ def delete_all_axes(fig):
 
 '''
 interpolate a function of one variable in an interval
+
 Input values:
-- 'data': the data of the function, where the function value is written in column "f" and the x values in column ":0"
-- 'n_bins': the number of bins in which the interpoplated x interval will be divided
-- 'x_min', 'x_max' [optional]: min and max values of the x interval where interpolation will be made. If either of these is set to 'None', x_min and x_max will be set to the min and max value in data[":0"]
-- 'interpolation_method' [optional]: the method used to make the interpolation
-
+    - 'data': the data of the function, where the function value is written in column "f" and the x values in column ":0"
+    - 'n_bins': the number of bins in which the interpoplated x interval will be divided
+    - 'x_min', 'x_max' [optional]: min and max values of the x interval where interpolation will be made. If either of these is set to 'None', x_min and x_max will be set to the min and max value in data[":0"]
+    - 'interpolation_method' [optional]: the method used to make the interpolation
 Return values:
-- 'values_grid': a zipped array[(x_0, f_0), (x_1, f_1), ...] of the interpolated values
-- 'points_grid'; the values of the x axis[x_0, x_1, ..]
+    - 'values_grid': a zipped array[(x_0, f_0), (x_1, f_1), ...] of the interpolated values
+    - 'points_grid'; the values of the x axis[x_0, x_1, ..]
 '''
-
 
 def interpolate_1d_function(data, n_bins, x_min=None, x_max=None, interpolation_method='cubic'):
 
@@ -2015,13 +2014,13 @@ def interpolate_curve(data, x_min, x_max, n_bins):
 
 '''
 plot a line
-- 'ax' the axis where to plot the line
-- 'p_start', 'p_end' the start and end points of the line
-- 'color' the color of the line
-- 'line_width' the linewidth  of the line
-- 'z_order' the z_order of the line
+Input values: 
+    - 'ax' the axis where to plot the line
+    - 'p_start', 'p_end' the start and end points of the line
+    - 'color' the color of the line
+    - 'line_width' the linewidth  of the line
+    - 'z_order' the z_order of the line
 '''
-
 
 def plot_line(ax, p_start, p_end, color, line_width, z_order):
     X, Y = tabulate_line(p_start, p_end)
