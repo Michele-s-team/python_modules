@@ -1081,13 +1081,14 @@ def plot_point(ax, r, color, point_size, legend, legend_position, legend_font_si
 
 '''
 tabulate a curve
-- 'f': the analytical function desccribing the curve: f(t) = (x(t), y(t), z(t))
-- 't_min', 't_max', the minimum and maximum values of the curve parameter t
-- 'n_bins': the nunber of bins in which the interval[t_min, t_max] will be divided
+
+Input values: 
+    - 'f': the analytical function desccribing the curve: f(t) = (x(t), y(t), z(t))
+    - 't_min', 't_max', the minimum and maximum values of the curve parameter t
+    - 'n_bins': the nunber of bins in which the interval[t_min, t_max] will be divided
 
 Return values:
 - the tables of the coordinates[x, y, z] of the curve
-
 '''
 
 
