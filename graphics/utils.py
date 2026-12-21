@@ -7,6 +7,7 @@ from scipy.interpolate import griddata
 from scipy.interpolate import interp1d
 from scipy.interpolate import NearestNDInterpolator
 from scipy.interpolate import RBFInterpolator
+from skimage.measure import marching_cubes
 
 
 import calculus.utils as cal
@@ -2432,3 +2433,74 @@ def draw_masking_area(ax, axis_min_max, data_u_msh, data_ref_boundary_vertices_m
     return data_def_boundary_vertices_mesh_1
     
 
+def contour_plot(f, f_0, n_bins, ax, 
+                alpha=const.default_alpha, 
+                edgecolor=const.default_color, 
+                line_width=const.default_line_width):
+
+    # 1. sample f(x, y, z) on a regular grid
+
+    # 1.1 create a regular grid
+    x = np.linspace(-2, 2, n_bins[0])
+    y = np.linspace(-2, 2, n_bins[1])
+    z = np.linspace(-2, 2, n_bins[2])
+
+    # 1.2 define grid spacing
+    dx = x[1] - x[0]
+    dy = y[1] - y[0]
+    dz = z[1] - z[0]
+
+
+    X, Y, Z = np.meshgrid(x, y, z, indexing="ij")   # 'ij' so axes match (x, y, z)
+
+    '''
+    `F` are the values of the function on the grid `X`, `Y`, `Z`
+    F = [
+    [
+        [F_000, F_001, ...],
+        [F_010, F_011, ...],
+        ...
+    ],
+    [
+        [F_100, F_101, ...],
+        [F_110, F_111, ...],
+        ...
+    ],
+    ...
+    ]
+
+    '''
+    F = f(X, Y, Z)    
+                               
+
+    '''
+    Extract the isosurface (vertices are returned in index units → rescale with spacing)
+    `vertices` are the coordinates of the vertices of the triangiulation 
+    vertices = [
+        [v_0_x, v_0_y, v_0_z],
+        [v_1_x, v_1_y, v_1_z],
+        ...
+    ]
+
+    faces is an array in which each entry correspond to one mesh facet: each entry of `faces` contains the collection of the indices in `vertices` of the vertices of the facet
+    faces = [
+        [id_0_0, id_0_1, id_0_2],
+        [id_1_0, id_1_1, id_1_2],
+        ...
+    ] 
+    '''
+
+    vertices, faces, _, _ = marching_cubes(
+        F, level=f_0,
+        spacing=(dx, dy, dz)
+    )
+    # marching_cubes assumes that vertices are centered at [x[0], y[0], z[0] -> shift to physical coordinates
+    vertices += np.array([x[0], y[0], z[0]])           
+
+    # ax.plot_trisurf(verts[:, 0], verts[:, 1], faces, verts[:, 2],
+                    # cmap="viridis", linewidth=1, alpha=1, antialiased=True)
+    ax.add_collection3d(Poly3DCollection(vertices[faces], 
+                                         alpha=alpha, 
+                                         edgecolor=edgecolor, 
+                                         lw=line_width)
+                        )

@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib
 import matplotlib.pyplot as plt
 import time
 
@@ -8,8 +9,8 @@ import graphics.utils as gr
 import graphics.ticks as ticks
 from scipy.interpolate import interp1d
 
-color_map_type = plt.cm.get_cmap(
-    'jet')  # 'plasma' or 'viridis'values_sigma = data_sigma[label_sigma_column].apply( lambda x: gr.scale( x, sigma_min, scale_factor_sigma ) )
+color_map_type = matplotlib.colormaps['jet']   # or 'plasma', 'viridis'
+ # 'plasma' or 'viridis'values_sigma = data_sigma[label_sigma_column].apply( lambda x: gr.scale( x, sigma_min, scale_factor_sigma ) )
 
 '''
 make a color bar and return the relative color map. 
