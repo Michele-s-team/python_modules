@@ -2432,8 +2432,24 @@ def draw_masking_area(ax, axis_min_max, data_u_msh, data_ref_boundary_vertices_m
 
     return data_def_boundary_vertices_mesh_1
     
-
-def contour_plot(f, f_0, n_bins, ax, 
+'''
+draw a contour plof of a funciton of three variables in a box
+Input values: 
+    * Mandatory:
+        - `f`: the function
+        - `f_0`: the contour value. The surfaces corresponding to `f = f_0` will be drawn. 
+        - `r`: [r_x, r_y, r_z]: origin of the box
+        - `L`: [L_x, L_y, L_z]: length of the box
+        - `n_bins`: [n_bins_x, n_bins_y, n_bins_z] number of bin in which the three-dimensional box will be divided
+        - `ax`: the axis where the contour will be divided
+    * Optional: 
+        - 'alpha`: transparency
+        - `edgecolor`: color of the edges of the contour surface
+        - `line_width`: line width of the lines of the edges
+Return values: 
+    - `x`, `y`, `z`: `[x_0, x_1, ...], [y_0, y_1, ...], [z_0, z_1, ...]` grid of ponints used to build the contour surface
+'''
+def contour_plot(f, f_0, r, L, n_bins, ax, 
                 alpha=const.default_alpha, 
                 edgecolor=const.default_color, 
                 line_width=const.default_line_width):
@@ -2441,9 +2457,9 @@ def contour_plot(f, f_0, n_bins, ax,
     # 1. sample f(x, y, z) on a regular grid
 
     # 1.1 create a regular grid
-    x = np.linspace(-2, 2, n_bins[0])
-    y = np.linspace(-2, 2, n_bins[1])
-    z = np.linspace(-2, 2, n_bins[2])
+    x = np.linspace(r[0], r[0]+L[0], n_bins[0])
+    y = np.linspace(r[1], r[1]+L[1], n_bins[1])
+    z = np.linspace(r[2], r[2]+L[2], n_bins[2])
 
     # 1.2 define grid spacing
     dx = x[1] - x[0]
@@ -2504,3 +2520,5 @@ def contour_plot(f, f_0, n_bins, ax,
                                          edgecolor=edgecolor, 
                                          lw=line_width)
                         )
+
+    return x, y, z
