@@ -2445,6 +2445,7 @@ Input values:
     * Optional: 
         - 'alpha`: transparency
         - `edgecolor`: color of the edges of the contour surface
+        - `facecolor`: color of the faces of the contour surface
         - `line_width`: line width of the lines of the edges
 Return values: 
     - `x`, `y`, `z`: `[x_0, x_1, ...], [y_0, y_1, ...], [z_0, z_1, ...]` grid of ponints used to build the contour surface
@@ -2452,6 +2453,7 @@ Return values:
 def contour_plot(f, f_0, r, L, n_bins, ax, 
                 alpha=const.default_alpha, 
                 edgecolor=const.default_color, 
+                facecolor=const.default_face_color,
                 line_width=const.default_line_width):
 
     # 1. sample f(x, y, z) on a regular grid
@@ -2518,7 +2520,8 @@ def contour_plot(f, f_0, r, L, n_bins, ax,
     ax.add_collection3d(Poly3DCollection(vertices[faces], 
                                          alpha=alpha, 
                                          edgecolor=edgecolor, 
+                                         facecolor=facecolor,
                                          lw=line_width)
                         )
 
-    return x, y, z
+    return [x, y, z]

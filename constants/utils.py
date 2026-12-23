@@ -41,6 +41,7 @@ high_z_order = 100
 default_scale_factor = 1
 
 default_color = 'black'
+default_face_color = 'red'
 default_line_style = '-'
 default_alpha = 1
 
