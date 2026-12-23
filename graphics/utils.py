@@ -2489,6 +2489,7 @@ def contour_plot(f, f_0, r, L, n_bins, ax,
 
     '''
     F = f(X, Y, Z)    
+
                                
 
     '''
