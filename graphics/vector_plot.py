@@ -6,6 +6,7 @@ import matplotlib.colors as mcolors
 from matplotlib.path import Path
 import numpy as np
 import pandas as pd
+import re
 from scipy.interpolate import CloughTocher2DInterpolator
 from scipy.interpolate import LinearNDInterpolator
 from scipy.interpolate import griddata
@@ -800,39 +801,57 @@ def interpolate_t_vector_field_3d_monge_gauge(data_v, data_z, data_omega,
     return X_v, Y_v, Z_v, v_x, v_y, v_z, grid_norm_v, norm_v_min, norm_v_max, norm_v
 
 '''
-compute an interpolating function for a 2d and 3d vector field
-Input values: 
-    - `data_v`: a pandas dataframe with columns 'const.default_label_format:0,const.default_label_format:1,...', ':0,:1,...'
+interpolate a set of data and return an interpolating function
+Input values:
+    - `data`: pandas dataframe containg the data values
+    -  `points`: a list containing the points relative to `data`
+    - `d`: dimension of the space in which `points` live
+    - `column`: the column in `data` that will be interpolated
+
 Return values: 
-    - `V`: [interpolating function v_x, interpolating function v_y, ...]
+    - an interpolating function of the column in `data`
+'''
+def interpolator(data, d, points, column):
+
+    values = data[column].to_numpy(dtype=float)
+
+    if d == 1:
+        return interp1d(points[:, 0], values, bounds_error=False)
+    elif d == 2:
+        return CloughTocher2DInterpolator(points, values)
+    else:
+        return LinearNDInterpolator(points, values)
 
 '''
-def interpolating_function_vector_field(data_v):
+compute an interpolating function for a 2d and 3d scalar or vector field
+Input values: 
+    - `data`: a pandas dataframe with columns 
+            * for a scalar field: 'const.default_label_format,:0,:1,...'
+            * for a vector field: 'const.default_label_format:0,const.default_label_format:1,...', ':0,:1,...'
+Return values: 
+        * for a scalar field: interpolating function f
+        * for a vector field: [interpolating function v_x, interpolating function v_y, ...]
+'''
 
-    # obtain the dimension of the vector field in `data_v` by counting how many f:0, f:1, ... columns are in `data_v`
-    d = int(data_v.columns.str.fullmatch(rf'{const.default_label_format}:\d+').sum())
+def interpolating_function_field(data):
 
-    # points are the values of the coordinates x, y stored in data_v
-    points = []
-    points.extend([list(element) for element in zip(*[data_v[const.default_column_labels[i]] for i in range(d)])])
+    # dimension of the space in which the data points live
+    d = int(data.columns.str.fullmatch(r':\d+').sum())
 
-    # values_v =  [values of the x component of the vector field stored in data_v, on the points stored in points, values of the y component of the vector field stored in data_v, on the points stored in points, ...]]
-    values_v = [data_v[const.default_label_format + const.default_column_labels[i]] for i in range(d)]
+    # number of components of the field: number of columns f:0, f:1, ... (0 -> scalar field)
+    n = int(data.columns.str.fullmatch(rf'{re.escape(const.default_label_format)}:\d+').sum())
 
-    # Create interpolating functions
-    if d == 2:
-        #d=2 -> use 2d interpolator
+    # coordinates of the points, one row per point
+    points = data[[f':{i}' for i in range(d)]].to_numpy(dtype=float)
 
-        V = [CloughTocher2DInterpolator(points, values_v[i]) for i in range(d)] 
+    if n > 0:
+        # `data` contains a vector field: one interpolating function per component
+        return [interpolator(data, d, points, f'{const.default_label_format}:{i}') for i in range(n)]
 
-    elif d == 3:
-        #d=3 -> use 3d interpolator
-
-        V = [LinearNDInterpolator(points, values_v[i]) for i in range(d)]
-
-    return V
-
-
+    else:
+        # `data` contains a scalar field
+        return interpolator(data, d, points, const.default_column_name)
+    
 '''
 interpolate a two-dimensional vector field living on a square region, by treating separately the interpolation on the bottom edge of the square. On this edge, the vector field is interpolated with a one-dimensional interpolation, while on the rest of the square a two-dimensional RBF interpolation is used.
 Input values:
