@@ -584,11 +584,6 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
                     norm_values.append(norm)
 
 
-                    
-
- 
-
-
     if color == 'color_from_map':
 
         lc = Line3DCollection(start_end_segments,
