@@ -508,7 +508,6 @@ Input values:
         - 'alpha' (const.default_alpha): transparency of the arrows, between 0 (fully transparent) and 1 (fully opaque)
         - 'color' (const.default_color): color of the arrows, or 'color_from_map' to get the color from a colormap
         - 'z_order' (onst.default_z_order): z-order of the arrows
-        - 'clip_on' (onst.default_clip_on): if False, the arrow will be plotted even if it lies outside the axes' limits
         - 'threshold_arrow_length' (const.default_threshold_arrow_length): the threshold for arrow length, arrow with length smaller than this threshold will not be plotted 
 '''
 
