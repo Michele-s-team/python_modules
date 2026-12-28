@@ -3,6 +3,7 @@ from matplotlib.patches import Polygon
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 import os
+import pandas as pd
 from scipy.interpolate import griddata
 from scipy.interpolate import interp1d
 from scipy.interpolate import NearestNDInterpolator
@@ -2526,3 +2527,92 @@ def contour_plot(f, f_0, r, L, n_bins, ax,
                         )
 
     return [x, y, z]
+
+
+'''
+return a dataframe containing the edges of a set of tetrahedra
+Input values: 
+    - `data_tetrahedra`: a pandas dataframe containing the IDs as written in `data_vertices` of the vertices constituting each tetrahedron
+
+        data_tetrahedra = 
+        'p_1',...,'p_3'
+        
+        id_vertex_1_of_tetrahderon_0, ..., id_vertex_4_of_tetrahderon_0,
+        id_vertex_1_of_tetrahderon_1, ..., id_vertex_4_of_tetrahderon_1,
+        ...
+
+    - `data_vertices`: vertex coordinates
+
+        data_vertices =
+
+        ':0',':1',':2'
+        p_0_x,p_0_y,p_0_z,
+        p_1_x,p_1_y,p_1_z,
+        ...
+    
+Return values: 
+
+    - clab.label_start_x_column,clab.label_start_y_column,clab.label_start_z_column,clab.label_end_x_column,clab.label_end_y_column,clab.label_end_z_column
+    p_0_start_x,...,p_0_start_z,p_0_end_x,...,p_0_end_z
+    p_1_start_x,...,p_1_start_z,p_1_end_x,...,p_1_end_z
+    ...
+'''
+def tetrahedra_data_frame(data_tetrahedra, data_vertices):
+
+    '''
+    build a list of vertex coordinates of tetrahedra
+    tetrahedra_vertex_coordinates = 
+    [
+        [
+        [v_0_0_x, v_0_0_y, v_0_0_z],
+        ...,
+        [v_0_3_x, v_0_3_y, v_0_3_z],
+        ],
+
+        [
+        [v_1_0_x, v_1_0_y, v_1_0_z],
+        ...,
+        [v_1_3_x, v_1_3_y, v_1_3_z],
+        ],
+
+        ...
+    
+    ]
+    '''
+    tetrahedra_vertex_coordinates = []
+    for i in range(len(data_tetrahedra)):
+        
+        p_1_tag = data_tetrahedra['p_1'][i]
+        p_2_tag = data_tetrahedra['p_2'][i]
+        p_3_tag = data_tetrahedra['p_3'][i]
+        p_4_tag = data_tetrahedra['p_4'][i]
+
+        tetrahedra_vertex_coordinates.append([
+            [data_vertices[':0'][p_1_tag], data_vertices[':1'][p_1_tag], data_vertices[':2'][p_1_tag]], 
+            [data_vertices[':0'][p_2_tag], data_vertices[':1'][p_2_tag], data_vertices[':2'][p_2_tag]],
+            [data_vertices[':0'][p_3_tag], data_vertices[':1'][p_3_tag], data_vertices[':2'][p_3_tag]],
+            [data_vertices[':0'][p_4_tag], data_vertices[':1'][p_4_tag], data_vertices[':2'][p_4_tag]]
+            ])
+
+    tetrahedra_vertex_coordinates = np.array(tetrahedra_vertex_coordinates)
+
+    start = []
+    end = []
+    for tetrahedron in tetrahedra_vertex_coordinates:      
+        for a, b in const.tetrahedron_edge_pairs:
+            start.append(tetrahedron[a])
+            end.append(tetrahedron[b])
+
+    start = np.array(start)                 
+    end   = np.array(end)
+
+    tetrahedra_edge_data_frame = pd.DataFrame({
+            clab.label_start_x_column: start[:, 0],
+            clab.label_start_y_column: start[:, 1],
+            clab.label_start_z_column: start[:, 2],
+            clab.label_end_x_column:   end[:, 0],
+            clab.label_end_y_column:   end[:, 1],
+            clab.label_end_z_column:   end[:, 2],
+        })
+
+    return tetrahedra_edge_data_frame
