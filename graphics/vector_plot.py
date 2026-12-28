@@ -520,7 +520,6 @@ def plot_3d_vector_field(ax, grid_r, grid_v,
                          alpha=const.default_alpha, 
                          color=const.default_color, 
                          z_order=const.default_z_order,
-                         clip_on=const.default_clip_on,
                          threshold_arrow_length=const.default_threshold_arrow_length):
 
     grid_norm_v, _, _, norm_v = norm_vector_field(grid_v)
